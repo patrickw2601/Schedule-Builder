@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Course Schedule Builder</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>College Course Schedule Builder</h1>
+            <p>Build your perfect semester schedule with drag & drop</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Course Management Panel -->
+            <div class="course-panel">
+                <div class="panel-header">
+                    <h2>Course Management</h2>
+                    <button class="btn btn-primary" id="addCourseBtn">+ Add Course</button>
+                </div>
+
+                <div class="course-form" id="courseForm" style="display: none;">
+                    <h3>Add New Course</h3>
+                    <div class="form-group">
+                        <label for="courseCode">Course Code <span class="required">*</span></label>
+                        <input type="text" id="courseCode" placeholder="e.g., CS101" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="courseName">Course Name <span class="required">*</span></label>
+                        <input type="text" id="courseName" placeholder="e.g., Introduction to Programming" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="instructor">Instructor <span class="required">*</span></label>
+                        <input type="text" id="instructor" placeholder="e.g., Dr. Smith" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location <span class="required">*</span></label>
+                        <input type="text" id="location" placeholder="e.g., Room 101, Building A" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="credits">Credits</label>
+                        <input type="number" id="credits" min="1" max="6" value="3" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="color">Color</label>
+                        <input type="color" id="color" value="#667eea">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="saveCourseBtn">Save Course</button>
+                        <button class="btn btn-secondary" id="cancelCourseBtn">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="course-list" id="courseList">
+                    <h3>Available Courses</h3>
+                    <div class="courses" id="courses">
+                        <!-- Courses will be added here dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Panel -->
+            <div class="schedule-panel">
+                <div class="panel-header">
+                    <h2>Weekly Schedule</h2>
+                    <div class="schedule-actions">
+                        <button class="btn btn-secondary" id="clearScheduleBtn">Clear All</button>
+                        <button class="btn btn-success" id="exportPdfBtn">Export PDF</button>
+                    </div>
+                </div>
+
+                <div class="schedule-settings">
+                    <h3>Schedule Settings</h3>
+                    <div class="settings-row">
+                        <div class="setting-group">
+                            <label for="startTime">Start Time</label>
+                            <input type="time" id="startTime" value="06:00">
+                        </div>
+                        <div class="setting-group">
+                            <label for="endTime">End Time</label>
+                            <input type="time" id="endTime" value="22:00">
+                        </div>
+                        <div class="setting-group">
+                            <label for="timeIncrement">Time Increment</label>
+                            <select id="timeIncrement">
+                                <option value="30">30 minutes</option>
+                                <option value="60" selected>1 hour</option>
+                                <option value="120">2 hours</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="updateScheduleBtn">⚡ Update Schedule</button>
+                    </div>
+                </div>
+
+                <div class="schedule-container">
+                    <div class="schedule-grid" id="scheduleGrid">
+                        <!-- Time slots header -->
+                        <div class="time-header"></div>
+                        <div class="day-header">Monday</div>
+                        <div class="day-header">Tuesday</div>
+                        <div class="day-header">Wednesday</div>
+                        <div class="day-header">Thursday</div>
+                        <div class="day-header">Friday</div>
+                        <div class="day-header">Saturday</div>
+                        <div class="day-header">Sunday</div>
+
+                        <!-- Time slots and schedule cells -->
+                        <div class="time-slot">6:00 AM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="6:00"></div>
+
+                        <div class="time-slot">7:00 AM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="7:00"></div>
+
+                        <div class="time-slot">8:00 AM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="8:00"></div>
+
+                        <div class="time-slot">9:00 AM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="9:00"></div>
+
+                        <div class="time-slot">10:00 AM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="10:00"></div>
+
+                        <div class="time-slot">11:00 AM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="11:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="11:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="11:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="11:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="11:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="11:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="11:00"></div>
+
+                        <div class="time-slot">12:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="12:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="12:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="12:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="12:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="12:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="12:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="12:00"></div>
+
+                        <div class="time-slot">1:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="1:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="1:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="1:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="1:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="1:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="1:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="1:00"></div>
+
+                        <div class="time-slot">2:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="2:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="2:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="2:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="2:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="2:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="2:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="2:00"></div>
+
+                        <div class="time-slot">3:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="3:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="3:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="3:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="3:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="3:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="3:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="3:00"></div>
+
+                        <div class="time-slot">4:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="4:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="4:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="4:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="4:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="4:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="4:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="4:00"></div>
+
+                        <div class="time-slot">5:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="5:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="5:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="5:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="5:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="5:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="5:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="5:00"></div>
+
+                        <div class="time-slot">6:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="6:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="6:00"></div>
+
+                        <div class="time-slot">7:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="7:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="7:00"></div>
+
+                        <div class="time-slot">8:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="8:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="8:00"></div>
+
+                        <div class="time-slot">9:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="9:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="9:00"></div>
+
+                        <div class="time-slot">10:00 PM</div>
+                        <div class="schedule-cell" data-day="monday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="tuesday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="wednesday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="thursday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="friday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="saturday" data-time="10:00"></div>
+                        <div class="schedule-cell" data-day="sunday" data-time="10:00"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Details Modal -->
+        <div class="modal" id="courseModal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Course Details</h3>
+                    <button class="close-btn" id="closeModal">&times;</button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Course details will be populated here -->
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" id="removeFromSchedule">Remove from Schedule</button>
+                    <button class="btn btn-secondary" id="closeModalBtn">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
